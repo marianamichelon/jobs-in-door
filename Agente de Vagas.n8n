@@ -1,0 +1,2184 @@
+{
+  "id": "0D2hLh0tolDY6rjN",
+  "name": "Agente de Vagas",
+  "description": null,
+  "active": true,
+  "activeVersionId": "c70201b9-deff-4039-af0a-4a7df9b6c4c4",
+  "createdAt": "2026-12-05T11:39:38.095Z",
+  "updatedAt": "2026-12-05T14:32:24.384Z",
+  "isArchived": false,
+  "versionId": "c70201b9-deff-4039-af0a-4a7df9b6c4c4",
+  "versionCounter": 34,
+  "sourceWorkflowId": null,
+  "triggerCount": 2,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "2e9dfc34-170d-4a75-b438-62a2abcd08f0",
+      "name": "Gatilho Diário (08h)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        3280,
+        4336
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "buscar-vagas-2",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "810cf528-7818-4373-98f6-345967aa734f",
+      "name": "Webhook Portal (Busca Manual)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        3280,
+        4560
+      ],
+      "webhookId": "34c4d475-d63f-4442-99db-e712f72268da"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-project-id",
+              "name": "firebaseProjectId",
+              "value": "agente-de-vagas-57ac9",
+              "type": "string"
+            },
+            {
+              "id": "cfg-email",
+              "name": "emailDestino",
+              "value": "mariana_michelon94@hotmail.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5b59061a-c4a4-48f4-92eb-61a14dd721bd",
+      "name": "Configurações",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3536,
+        4432
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "projectId": "={{ $json.firebaseProjectId }}",
+        "collection": "config",
+        "documentId": "perfil"
+      },
+      "id": "e1dad5ac-9f4e-4201-9453-55caa51801ba",
+      "name": "Ler Perfil (Firestore)",
+      "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+      "typeVersion": 1.1,
+      "position": [
+        3776,
+        4432
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleApi": {
+          "id": "ngNOoBG4iMU1B1aq",
+          "name": "Google Service Account account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first()?.json || {};\nconst perfil = {\n  nome: raw.nome || 'Mariana Michelon',\n  email: raw.email || $('Configurações').first().json.emailDestino,\n  modalidade: raw.modalidade || '100% Remoto — Freelancer, PJ ou Demandas Sob Demanda',\n  disponibilidade: raw.disponibilidade || 'Dias úteis após as 18h00 (BRT) e finais de semana período integral/flexível',\n  nota_minima: Number(raw.nota_minima) || 60,\n  cargos: raw.cargos || 'Dashboards HTML e SQL, Portais de Dados, Automação n8n e IA Generativa, Consultoria de Negócios e Tecnologia, Web/Mobile Flutter/Java',\n  palavras_chave: raw.palavras_chave || 'Freelancer, Remoto, Dashboard, HTML, SQL, BI, Automação, n8n, IA Generativa, Flutter, Java',\n  palavras_excluir: raw.palavras_excluir || 'Presencial, Híbrido, Estágio, horário comercial fixo 08h às 18h',\n  formacoes: raw.formacoes || 'Bacharelado em Ciência de Dados (UNIVESP), Técnico em Desenvolvimento de Sistemas (ETEC), Especialização em IA Generativa (SENAI)',\n  experiencias: raw.experiencias || 'Consultora de Negócios e Desenvolvedora de Soluções (dashboards em HTML ligados ao banco via SQL, portais de dados, automações e consultoria)',\n  stack: raw.stack || 'HTML, CSS, JS, SQL, Dashboards/BI, n8n, IA Generativa, Google AI Studio, Java, Flutter, Docker, GCP, UI/UX'\n};\n\nreturn [{ json: { perfil } }];"
+      },
+      "id": "d42935b7-ed64-45b6-b0b9-625244d1d8c7",
+      "name": "Preparar Perfil",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4016,
+        4432
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.99freelas.com.br/projects?categoria=web-mobile-e-software&order=mais-recentes",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "bfd7cb16-5641-4f53-9e36-99a7194bf31b",
+      "name": "Coletar 99Freelas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4288,
+        4240
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=n8n%20OR%20automacao%20OR%20dashboard%20OR%20SQL%20OR%20BI%20OR%20IA&location=Brasil&f_WT=2&f_TPR=r604800",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "ead7d7e5-a0b0-447f-a8e0-25ccc876743f",
+      "name": "Coletar LinkedIn (Remoto/Contrato)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4288,
+        4432
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "https://portal.api.gupy.io/api/v1/jobs?jobName=automacao&isRemoteWork=true&limit=20",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "480262c0-d206-4ba5-9269-4bda92bcea01",
+      "name": "Coletar Gupy (Remoto)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4288,
+        4640
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "numberInputs": 7
+      },
+      "id": "9fde6f82-d15c-4c79-9f9c-d955eba93123",
+      "name": "Unificar Fontes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        4544,
+        4432
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst vagas = [];\nconst seen = new Set();\n\nfunction makeId(fonte, key) {\n  const str = `${fonte}:${key}`;\n  let h1 = 0xdeadbeef;\n  let h2 = 0x41c6ce57;\n  for (let i = 0; i < str.length; i++) {\n    const ch = str.charCodeAt(i);\n    h1 = Math.imul(h1 ^ ch, 2654435761);\n    h2 = Math.imul(h2 ^ ch, 1597334677);\n  }\n  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);\n  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);\n  const hex = (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');\n  return `${fonte.toLowerCase().replace(/[^a-z0-9]/g, '')}_${hex}`;\n}\n\nfunction stripHtml(str) {\n  return String(str || '')\n    .replace(/<[^>]*>/g, ' ')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&amp;/g, '&')\n    .replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, \"'\")\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfor (const item of items) {\n  const d = item.json || {};\n\n  // 1) Google Search via Gemini Grounding\n  if (Array.isArray(d.candidates)) {\n    const rawText = d.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';\n    const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();\n    const jsonMatch = cleaned.match(/\\{[\\s\\S]*\\}/);\n    if (jsonMatch) {\n      try {\n        const parsed = JSON.parse(jsonMatch[0]);\n        const list = Array.isArray(parsed.google_jobs) ? parsed.google_jobs : [];\n        for (const j of list) {\n          if (!j || !j.titulo || !j.link) continue;\n          const id = makeId('google', j.link || j.titulo);\n          if (seen.has(id)) continue;\n          seen.add(id);\n          vagas.push({\n            id_unico: id,\n            titulo: stripHtml(j.titulo),\n            empresa: stripHtml(j.empresa || 'Via Google'),\n            local: stripHtml(j.local || 'Brasil (Remoto)'),\n            modalidade: stripHtml(j.modalidade || 'Remoto / Freelancer ou PJ'),\n            fonte: 'Google',\n            link: String(j.link).trim(),\n            descricao: stripHtml(j.descricao || j.titulo).slice(0, 1800)\n          });\n        }\n      } catch (e) {}\n    }\n    continue;\n  }\n\n  // 2) GitHub Issues (backend-br/vagas)\n  if (d.html_url && d.title && String(d.html_url).includes('github.com/')) {\n    const labels = Array.isArray(d.labels) ? d.labels.map((l) => l.name).join(', ') : '';\n    const id = makeId('github', d.id || d.html_url);\n    if (!seen.has(id)) {\n      seen.add(id);\n      vagas.push({\n        id_unico: id,\n        titulo: stripHtml(d.title),\n        empresa: 'Vaga via GitHub BR',\n        local: labels || 'Brasil (Remoto)',\n        modalidade: labels.toLowerCase().includes('pj') ? 'PJ / Remoto' : 'Remoto',\n        fonte: 'GitHub Vagas BR',\n        link: d.html_url,\n        descricao: stripHtml(d.body || d.title).slice(0, 1800)\n      });\n    }\n    continue;\n  }\n\n  // 3) Gupy JSON\n  if (Array.isArray(d.data)) {\n    for (const j of d.data) {\n      const link = j.jobUrl || '';\n      const id = makeId('gupy', j.id || link || j.name);\n      if (seen.has(id)) continue;\n      seen.add(id);\n      vagas.push({\n        id_unico: id,\n        titulo: stripHtml(j.name),\n        empresa: stripHtml(j.careerPageName || 'Empresa via Gupy'),\n        local: [j.city, j.state].filter(Boolean).join(', ') || 'Brasil (Remoto)',\n        modalidade: j.isRemoteWork ? 'Remoto' : 'Não informado',\n        fonte: 'Gupy',\n        link,\n        descricao: stripHtml(j.description).slice(0, 1800)\n      });\n    }\n    continue;\n  }\n\n  // 4) HTML (99Freelas, LinkedIn ou Programathor)\n  const html = typeof d.data === 'string' ? d.data : typeof d.body === 'string' ? d.body : '';\n  if (!html) continue;\n\n  // 99Freelas\n  if (html.includes('99freelas') || html.includes('/project/')) {\n    const regex = /<a[^>]+href=[\"'](\\/project\\/[^\"']+)[\"'][^>]*>([\\s\\S]*?)<\\/a>/gi;\n    let m;\n    while ((m = regex.exec(html)) !== null) {\n      const relUrl = m[1];\n      const titulo = stripHtml(m[2]);\n      if (!titulo || titulo.length < 6) continue;\n      const link = `https://www.99freelas.com.br${relUrl.split('?')[0]}`;\n      const id = makeId('99freelas', link);\n      if (seen.has(id)) continue;\n      seen.add(id);\n      vagas.push({\n        id_unico: id,\n        titulo,\n        empresa: 'Projeto Freelancer (99Freelas)',\n        local: 'Brasil (100% Remoto)',\n        modalidade: 'Freelancer / Projeto',\n        fonte: '99Freelas',\n        link,\n        descricao: `Projeto publicado no 99Freelas: ${titulo}`\n      });\n    }\n  }\n\n  // Programathor\n  if (html.includes('programathor') || html.includes('/jobs/')) {\n    const regex = /<a[^>]+href=[\"'](\\/jobs\\/\\d+[^\"']*)[\"'][^>]*>([\\s\\S]*?)<\\/a>/gi;\n    let m;\n    while ((m = regex.exec(html)) !== null) {\n      const relUrl = m[1];\n      const text = stripHtml(m[2]);\n      if (!text || text.length < 8) continue;\n      const link = `https://programathor.com.br${relUrl.split('?')[0]}`;\n      const id = makeId('programathor', link);\n      if (seen.has(id)) continue;\n      seen.add(id);\n      vagas.push({\n        id_unico: id,\n        titulo: text.slice(0, 120),\n        empresa: 'Empresa via Programathor',\n        local: 'Brasil (Remoto)',\n        modalidade: 'Remoto',\n        fonte: 'Programathor',\n        link,\n        descricao: `Vaga remota no Programathor: ${text}`\n      });\n    }\n  }\n\n  // LinkedIn Guest API\n  if (html.includes('base-card') || html.includes('linkedin.com/jobs/view/')) {\n    const cards = html.split('<li');\n    for (const card of cards) {\n      const linkMatch = card.match(/href=[\"'](https:\\/\\/[^\"']*linkedin\\.com\\/jobs\\/view\\/[^\"'?]+)/i);\n      const titleMatch = card.match(/base-search-card__title[^>]*>([\\s\\S]*?)<\\/h3>/i);\n      const compMatch = card.match(/base-search-card__subtitle[^>]*>[\\s\\S]*?<a[^>]*>([\\s\\S]*?)<\\/a>/i) ||\n                        card.match(/base-search-card__subtitle[^>]*>([\\s\\S]*?)<\\/h4>/i);\n      const locMatch = card.match(/job-search-card__location[^>]*>([\\s\\S]*?)<\\/span>/i);\n      if (!linkMatch || !titleMatch) continue;\n      const link = linkMatch[1];\n      const titulo = stripHtml(titleMatch[1]);\n      const id = makeId('linkedin', link);\n      if (seen.has(id)) continue;\n      seen.add(id);\n      vagas.push({\n        id_unico: id,\n        titulo,\n        empresa: stripHtml(compMatch ? compMatch[1] : 'Empresa via LinkedIn'),\n        local: stripHtml(locMatch ? locMatch[1] : 'Brasil (Remoto)'),\n        modalidade: 'Remoto',\n        fonte: 'LinkedIn',\n        link,\n        descricao: `Vaga remota LinkedIn: ${titulo}`\n      });\n    }\n  }\n}\n\nreturn vagas.length ? vagas.map((v) => ({ json: v })) : [{ json: { _sem_coletadas: true } }];"
+      },
+      "id": "1c902268-9bc1-453f-a2b3-493ded8ac06d",
+      "name": "Normalizar Vagas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4784,
+        4432
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "getAll",
+        "projectId": "={{ $('Configurações').first().json.firebaseProjectId }}",
+        "collection": "vagas",
+        "returnAll": true
+      },
+      "id": "c46e1d61-5fed-40ac-be0d-fcf82e27551b",
+      "name": "Buscar Vagas Já Salvas (Firestore)",
+      "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+      "typeVersion": 1.1,
+      "position": [
+        5024,
+        4432
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleApi": {
+          "id": "ngNOoBG4iMU1B1aq",
+          "name": "Google Service Account account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const existentes = new Set();\nfor (const item of $input.all()) {\n  const j = item.json || {};\n  if (j.id_unico) existentes.add(String(j.id_unico));\n  if (j._id) existentes.add(String(j._id));\n  if (j.name) {\n    const parts = String(j.name).split('/');\n    existentes.add(parts[parts.length - 1]);\n  }\n}\n\nconst rawColetadas = $('Normalizar Vagas').all().map((i) => i.json);\nconst coletadas = rawColetadas.filter((v) => v && !v._sem_coletadas && v.id_unico);\nconst perfil = $('Preparar Perfil').first().json.perfil;\n\nif (coletadas.length === 0) {\n  return [{ json: { _sem_novas: true, _erro_coleta: true, coletadas: 0 } }];\n}\n\nconst novas = coletadas\n  .filter((v) => !existentes.has(v.id_unico))\n  .slice(0, 20);\n\nif (novas.length === 0) {\n  return [{ json: { _sem_novas: true, _erro_coleta: false, coletadas: coletadas.length } }];\n}\n\nreturn novas.map((vaga) => ({ json: { vaga, perfil } }));"
+      },
+      "id": "28640d62-0dd2-4bc7-9e80-68811afcae1b",
+      "name": "Filtrar Apenas Vagas Novas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5280,
+        4432
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: `Você é um recrutador e consultor de carreira analisando uma lista de vagas/projetos para ${$json.perfil.nome}.\n\nPERFIL DA CANDIDATA:\n- Modalidade desejada: ${$json.perfil.modalidade}\n- Disponibilidade de horário: ${$json.perfil.disponibilidade}\n- Cargos/áreas de interesse: ${$json.perfil.cargos}\n- Palavras-chave: ${$json.perfil.palavras_chave}\n- Restrições (IGNORAR): ${$json.perfil.palavras_excluir}\n- Formações: ${$json.perfil.formacoes}\n- Experiências: ${$json.perfil.experiencias}\n- Stack técnica: ${$json.perfil.stack}\n\nVAGAS COLETADAS (JSON):\n${JSON.stringify($json.vagas.map(v => ({ id_unico: v.id_unico, titulo: v.titulo, empresa: v.empresa, fonte: v.fonte, modalidade: v.modalidade, local: v.local, descricao: (v.descricao || '').slice(0, 450) })))}\n\nREGRAS:\n1. Avalie TODAS as vagas da lista retornando o mesmo id_unico de cada uma.\n2. Dê nota alta (70-100) se envolver dashboards HTML/SQL, portais de dados, BI, SQL, automação n8n, IA Generativa, consultoria de dados/negócios ou dev Web/Mobile (HTML/JS/Java/Flutter) em formato remoto/freelancer/PJ.\n3. Formato de trabalho (remoto/híbrido/presencial) e horário (noturno/comercial) são PREFERÊNCIAS, NÃO obrigatórios: avalie o score_match principalmente pela aderência técnica e de negócios ao perfil da candidata. Se a vaga for presencial, híbrida ou exigir horário comercial, NÃO zere a nota — apenas marque compativel_horario = false e destaque claramente em pontos_atencao (ex.: \"Formato presencial/híbrido ou horário comercial — fora da preferência remota/após 18h\").ncial/híbrido ou horário comercial fixo obrigatório (08h-18h). Se for remota, freelancer, PJ ou não citar horário fixo, marque compativel_horario = true e avise em pontos_atencao para confirmar flexibilidade após as 18h.\n4. Responda em português do Brasil seguindo exatamente o schema JSON.` }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: { avaliacoes: { type: 'ARRAY', items: { type: 'OBJECT', properties: { id_unico: { type: 'STRING' }, score_match: { type: 'INTEGER' }, compativel_horario: { type: 'BOOLEAN' }, motivo_match: { type: 'STRING' }, pontos_atencao: { type: 'STRING' } }, required: ['id_unico', 'score_match', 'compativel_horario', 'motivo_match', 'pontos_atencao'] } } }, required: ['avaliacoes'] } } }) }}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "id": "a31ce7c5-7efb-4810-9d2f-5b44a5692a12",
+      "name": "Avaliar com Gemini",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4800,
+        2944
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RuEQ2jD37pax8KJ3",
+          "name": "Header Auth account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const resp = $input.first()?.json || {};\nconst pack = $('Retomar Vagas Novas').first()?.json || {};\nconst vagasList = Array.isArray(pack.vagas) ? pack.vagas : [];\nconst perfil = pack.perfil || {};\nconst notaMinima = Number(perfil.nota_minima) || 60;\n\nif (resp.error || (!resp.candidates && resp.statusCode >= 400)) {\n  const errObj = resp.error;\n  const errMsg = typeof errObj === 'string' ? errObj : (errObj?.message || JSON.stringify(errObj || resp).slice(0, 200));\n  return [{ json: { _sem_vagas: true, _gemini_erro: errMsg } }];\n}\n\nlet avaliacoes = [];\ntry {\n  const text = resp.candidates?.[0]?.content?.parts?.[0]?.text || \"\";\n  const parsed = JSON.parse(text);\n  avaliacoes = Array.isArray(parsed.avaliacoes) ? parsed.avaliacoes : [];\n} catch (e) {\n  return [{ json: { _sem_vagas: true, _gemini_erro: \"Resposta inválida do Gemini: \" + e.message } }];\n}\n\nconst byId = new Map(vagasList.map((v) => [v.id_unico, v]));\nconst hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());\nconst aprovadas = [];\n\nfor (const a of avaliacoes) {\n  const origem = byId.get(a.id_unico);\n  if (!origem) continue;\n  const score = Number(a.score_match) || 0;\n  const compativel = a.compativel_horario !== false;\n  if (score >= notaMinima) {\n    let alerta = a.pontos_atencao || '';\n    if (!compativel && !alerta.toLowerCase().includes('presencial') && !alerta.toLowerCase().includes('híbrido') && !alerta.toLowerCase().includes('comercial')) {\n      alerta = (alerta ? alerta + ' | ' : '') + 'Formato/horário fora da preferência remota/noturna — avaliar se vale negociar.';\n    }\n    aprovadas.push({\n      json: {\n        id_unico: origem.id_unico,\n        titulo: origem.titulo,\n        empresa: origem.empresa,\n        local: origem.local,\n        modalidade: origem.modalidade,\n        fonte: origem.fonte,\n        link: origem.link,\n        score_match: score,\n        motivo_match: a.motivo_match || '',\n        pontos_atencao: alerta,\n        data_coleta: hoje,\n        criado_em: new Date().toISOString(),\n        status: 'novo'\n      }\n    });\n  }\n}\n\nreturn aprovadas.length ? aprovadas : [{ json: { _sem_vagas: true, _avaliadas: avaliacoes.length } }];"
+      },
+      "id": "cdfa13ca-23ce-4858-8b96-2ca59f875bbd",
+      "name": "Filtrar Aprovadas pela IA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5024,
+        2944
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "upsert",
+        "projectId": "={{ $('Configurações').first().json.firebaseProjectId }}",
+        "collection": "vagas",
+        "updateKey": "id_unico",
+        "columns": "id_unico,titulo,empresa,local,modalidade,fonte,link,score_match,motivo_match,pontos_atencao,data_coleta,criado_em,status"
+      },
+      "id": "633d8218-6527-493e-a6bc-cfe042d4a7e9",
+      "name": "Salvar no Firestore",
+      "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+      "typeVersion": 1.1,
+      "position": [
+        5456,
+        2864
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ngNOoBG4iMU1B1aq",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const vagas = $('Filtrar Aprovadas pela IA').all().map((i) => i.json);\nif (!vagas.length) return [];\n\nvagas.sort((a, b) => (b.score_match || 0) - (a.score_match || 0));\n\nconst emailDestino =\n  $('Preparar Perfil').first()?.json?.perfil?.email ||\n  $('Configurações').first()?.json?.emailDestino ||\n  'mariana_michelon94@hotmail.com';\n\nconst dataHoje = vagas[0].data_coleta;\n\nconst cards = vagas\n  .map(\n    (v) => `\n    <div style=\"border:1px solid #e2e8f0;border-left:4px solid #6366f1;border-radius:8px;padding:14px;margin-bottom:12px;background:#ffffff;\">\n      <div style=\"font-size:16px;font-weight:700;color:#0f172a;\">${v.titulo}</div>\n      <div style=\"font-size:13px;color:#475569;margin:4px 0 8px;\">\n        <strong>${v.empresa}</strong> • ${v.fonte} • ${v.modalidade} •\n        <span style=\"background:#dcfce7;color:#166534;padding:2px 8px;border-radius:99px;font-weight:700;\">Match ${v.score_match}%</span>\n      </div>\n      <p style=\"font-size:13px;color:#1e293b;margin:0 0 6px;\"><strong>Por que combina:</strong> ${v.motivo_match}</p>\n      ${v.pontos_atencao ? `<p style=\"font-size:12px;color:#b45309;margin:0 0 10px;\"><strong>Atenção:</strong> ${v.pontos_atencao}</p>` : ''}\n      <a href=\"${v.link}\" style=\"display:inline-block;background:#6366f1;color:#ffffff;text-decoration:none;padding:7px 12px;border-radius:6px;font-size:13px;font-weight:600;\">Abrir vaga ↗</a>\n    </div>`\n  )\n  .join('');\n\nconst html = `\n  <div style=\"font-family:Segoe UI,Arial,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#f8fafc;\">\n    <h2 style=\"color:#0f172a;margin-bottom:4px;\">Radar de Vagas — ${dataHoje}</h2>\n    <p style=\"color:#475569;font-size:14px;margin-top:0;\">Encontrei <strong>${vagas.length}</strong> ${vagas.length === 1 ? 'nova oportunidade compatível' : 'novas oportunidades compatíveis'} com o seu perfil hoje:</p>\n    ${cards}\n    <p style=\"font-size:12px;color:#64748b;margin-top:18px;\">Abra o seu Portal de Vagas para marcar cada uma como <strong>Interesse</strong>, <strong>Visto</strong> ou <strong>Descartado</strong>.</p>\n  </div>\n`;\n\nreturn [\n  {\n    json: {\n      emailDestino,\n      assunto: `🚀 ${vagas.length} novas vagas para você (${dataHoje})`,\n      html\n    }\n  }\n];"
+      },
+      "id": "d705e4e9-e6c5-4c7e-9e98-f80cae5761c9",
+      "name": "Montar E-mail Diário",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5680,
+        2864
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $json.emailDestino }}",
+        "toEmail": "={{ $json.emailDestino }}",
+        "subject": "={{ $json.assunto }}",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "id": "7342c1af-2a12-4408-b8bc-829476cc47f2",
+      "name": "Enviar E-mail Diário",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        5920,
+        2864
+      ],
+      "webhookId": "1d0cb2e9-eb7d-43cd-9134-b6305c64fb8a",
+      "credentials": {
+        "smtp": {
+          "id": "e0Lo5RAziOR1gyoC",
+          "name": "SMTP account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Filtrar Aprovadas pela IA').all().filter((i) => i.json && !i.json._sem_vagas && i.json.id_unico);"
+      },
+      "id": "e7175b46-2563-4aa4-a186-f7327306c2b0",
+      "name": "Tem Vagas Aprovadas?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5248,
+        2944
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    id_doc: 'status_busca',\n    estado: 'rodando',\n    etapa: 'Buscando vagas no Google, 99Freelas, LinkedIn, Gupy, GitHub e Programathor...',\n    progresso: 30,\n    coletadas: 0,\n    novas: 0,\n    aprovadas: 0,\n    atualizado_em: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "4ef095e1-d858-457a-96f7-4f1a4301e21b",
+      "name": "Status: Coletando (30%)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4288,
+        4832
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "upsert",
+        "projectId": "={{ $('Configurações').first().json.firebaseProjectId }}",
+        "collection": "config",
+        "updateKey": "id_doc",
+        "columns": "id_doc,estado,etapa,progresso,coletadas,novas,aprovadas,atualizado_em"
+      },
+      "id": "4580e1af-2d34-44ff-8188-157cfb472ac6",
+      "name": "Gravar Status (30%)",
+      "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+      "typeVersion": 1.1,
+      "position": [
+        4544,
+        4832
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ngNOoBG4iMU1B1aq",
+          "name": "Google Service Account account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const first = $input.first()?.json || {};\nif (first._erro_coleta) {\n  return [{\n    json: {\n      id_doc: 'status_busca',\n      estado: 'erro',\n      etapa: 'Erro na coleta: nenhuma vaga retornada de 99Freelas, LinkedIn ou Gupy.',\n      progresso: 100,\n      coletadas: 0,\n      novas: 0,\n      aprovadas: 0,\n      atualizado_em: new Date().toISOString()\n    }\n  }];\n}\nif (first._sem_novas) {\n  const total = Number(first.coletadas) || 0;\n  return [{\n    json: {\n      id_doc: 'status_busca',\n      estado: 'concluido',\n      etapa: `Concluído! Todas as ${total} vagas coletadas hoje já estavam salvas no banco.`,\n      progresso: 100,\n      coletadas: total,\n      novas: 0,\n      aprovadas: 0,\n      atualizado_em: new Date().toISOString()\n    }\n  }];\n}\nconst coletadas = $('Normalizar Vagas').all().filter((i) => i.json && !i.json._sem_coletadas).length;\nconst novas = $input.all().length;\nreturn [{\n  json: {\n    id_doc: 'status_busca',\n    estado: 'rodando',\n    etapa: `Analisando ${novas} vagas novas com Gemini...`,\n    progresso: 65,\n    coletadas,\n    novas,\n    aprovadas: 0,\n    atualizado_em: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "51788067-a9e6-4e8c-b7f7-e934a2e90f1f",
+      "name": "Status: Avaliando IA (65%)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3920,
+        2944
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "upsert",
+        "projectId": "={{ $('Configurações').first().json.firebaseProjectId }}",
+        "collection": "config",
+        "updateKey": "id_doc",
+        "columns": "id_doc,estado,etapa,progresso,coletadas,novas,aprovadas,atualizado_em"
+      },
+      "id": "a2bcaae2-bf1a-4b4a-b24e-c1c17b860090",
+      "name": "Gravar Status (65%)",
+      "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+      "typeVersion": 1.1,
+      "position": [
+        4144,
+        2944
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ngNOoBG4iMU1B1aq",
+          "name": "Google Service Account account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const coletadas = $('Normalizar Vagas').all().filter((i) => i.json && !i.json._sem_coletadas).length;\nconst novas = $('Filtrar Apenas Vagas Novas').all().filter((i) => i.json && !i.json._sem_novas).length;\nconst res = $('Filtrar Aprovadas pela IA').all().map((i) => i.json);\nconst first = res[0] || {};\n\nif (first._gemini_erro) {\n  return [{\n    json: {\n      id_doc: 'status_busca',\n      estado: 'erro',\n      etapa: `Erro no Gemini: ${first._gemini_erro}`,\n      progresso: 100,\n      coletadas,\n      novas,\n      aprovadas: 0,\n      atualizado_em: new Date().toISOString()\n    }\n  }];\n}\n\nconst aprovadas = res.filter((j) => j && !j._sem_vagas && j.id_unico).length;\nconst etapa = aprovadas > 0 ? `Concluído! ${aprovadas} ${aprovadas === 1 ? 'nova vaga encontrada' : 'novas vagas encontradas'} hoje.` : `Concluído! ${novas} vagas avaliadas, nenhuma atingiu a nota mínima.`;\nreturn [{\n  json: {\n    id_doc: 'status_busca',\n    estado: 'concluido',\n    etapa,\n    progresso: 100,\n    coletadas,\n    novas,\n    aprovadas,\n    atualizado_em: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "76a46bc5-2329-4af4-8b2a-2fd0923ce744",
+      "name": "Status: Concluído (100%)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6144,
+        2944
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "upsert",
+        "projectId": "={{ $('Configurações').first().json.firebaseProjectId }}",
+        "collection": "config",
+        "updateKey": "id_doc",
+        "columns": "id_doc,estado,etapa,progresso,coletadas,novas,aprovadas,atualizado_em"
+      },
+      "id": "0aface8e-e3d0-4a79-91f5-62dbe4292431",
+      "name": "Gravar Status (100%)",
+      "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+      "typeVersion": 1.1,
+      "position": [
+        6336,
+        2944
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ngNOoBG4iMU1B1aq",
+          "name": "Google Service Account account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {},
+      "id": "533fd2fd-3339-41b3-87e6-70841ae7e0fb",
+      "name": "Ao Ocorrer Erro no Fluxo",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        3280,
+        4960
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first()?.json || {};\nconst exec = data.execution || {};\nconst noFalhou = exec.lastNodeExecuted || 'desconhecido';\nconst msg = exec.error?.message || data.message || 'Erro inesperado durante a execução.';\nreturn [{\n  json: {\n    id_doc: 'status_busca',\n    estado: 'erro',\n    etapa: `Erro no nó \"${noFalhou}\": ${String(msg).slice(0, 220)}`,\n    progresso: 100,\n    coletadas: 0,\n    novas: 0,\n    aprovadas: 0,\n    atualizado_em: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "24562c51-51d0-4751-9430-34b9acb7ea82",
+      "name": "Status: Erro no Fluxo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3536,
+        4960
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "upsert",
+        "projectId": "agente-de-vagas-57ac9",
+        "collection": "config",
+        "updateKey": "id_doc",
+        "columns": "id_doc,estado,etapa,progresso,coletadas,novas,aprovadas,atualizado_em"
+      },
+      "id": "e05e3c78-be00-4ba6-83f3-2261b6865966",
+      "name": "Gravar Status (Erro)",
+      "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+      "typeVersion": 1.1,
+      "position": [
+        3808,
+        4960
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ngNOoBG4iMU1B1aq",
+          "name": "Google Service Account account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const all = $('Filtrar Apenas Vagas Novas').all().map((i) => i.json);\nconst first = all[0] || {};\nif (first._sem_novas) return [];\nconst perfil = first.perfil;\nconst vagas = all.map((x) => x.vaga).filter(Boolean).slice(0, 20);\nif (!vagas.length) return [];\nreturn [{ json: { perfil, vagas } }];"
+      },
+      "id": "ff6e33e4-4a05-44ec-abdd-9e7badc04c9b",
+      "name": "Retomar Vagas Novas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4368,
+        2944
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: 'Pesquise no Google vagas e projetos abertos RECENTES no Brasil (em português) para atuação 100% REMOTA, freelancer, PJ ou sob demanda nas áreas de: ' + $('Preparar Perfil').first().json.perfil.cargos + '. Palavras-chave: ' + $('Preparar Perfil').first().json.perfil.palavras_chave + '. Busque em sites como Workana, 99Freelas, GetNinjas, LinkedIn, Gupy, Trampos, Programathor, GeekHunter e portais de vagas brasileiros. Retorne APENAS um JSON válido (sem texto antes ou depois) no formato: {\"google_jobs\":[{\"titulo\":\"...\",\"empresa\":\"...\",\"local\":\"Brasil (Remoto)\",\"modalidade\":\"Remoto / Freelancer ou PJ\",\"link\":\"https://...\",\"descricao\":\"Resumo curto da oportunidade\"}]}. Traga entre 8 e 12 oportunidades reais com links válidos.' }] }], tools: [{ google_search: {} }] }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "bc12fd07-bc81-485a-8274-e9dc582a30c8",
+      "name": "Coletar Google (Busca IA)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2768,
+        2560
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RuEQ2jD37pax8KJ3",
+          "name": "Header Auth account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "https://portal.api.gupy.io/api/v1/jobs?jobName=dados&isRemoteWork=true&limit=20",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "996887f9-74fb-4165-be47-10bc0efbb054",
+      "name": "Coletar Gupy (Dados/SQL)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2768,
+        3328
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/backend-br/vagas/issues?state=open&per_page=15",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "AgenteDeVagas-n8n"
+            },
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "d4d573e6-8263-4890-90e8-70d8ea4d6501",
+      "name": "Coletar GitHub Vagas BR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2768,
+        3504
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "https://programathor.com.br/jobs-city/remoto",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "067f70ee-3063-4442-bf75-a2643bfc4b1d",
+      "name": "Coletar Programathor (Remoto)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2768,
+        3680
+      ],
+      "continueOnFail": true
+    }
+  ],
+  "connections": {
+    "Gatilho Diário (08h)": {
+      "main": [
+        [
+          {
+            "node": "Configurações",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Portal (Busca Manual)": {
+      "main": [
+        [
+          {
+            "node": "Configurações",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configurações": {
+      "main": [
+        [
+          {
+            "node": "Ler Perfil (Firestore)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler Perfil (Firestore)": {
+      "main": [
+        [
+          {
+            "node": "Preparar Perfil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Perfil": {
+      "main": [
+        [
+          {
+            "node": "Status: Coletando (30%)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Coletar 99Freelas": {
+      "main": [
+        [
+          {
+            "node": "Unificar Fontes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Coletar LinkedIn (Remoto/Contrato)": {
+      "main": [
+        [
+          {
+            "node": "Unificar Fontes",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Coletar Gupy (Remoto)": {
+      "main": [
+        [
+          {
+            "node": "Unificar Fontes",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Unificar Fontes": {
+      "main": [
+        [
+          {
+            "node": "Normalizar Vagas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar Vagas": {
+      "main": [
+        [
+          {
+            "node": "Buscar Vagas Já Salvas (Firestore)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Vagas Já Salvas (Firestore)": {
+      "main": [
+        [
+          {
+            "node": "Filtrar Apenas Vagas Novas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar Apenas Vagas Novas": {
+      "main": [
+        [
+          {
+            "node": "Status: Avaliando IA (65%)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avaliar com Gemini": {
+      "main": [
+        [
+          {
+            "node": "Filtrar Aprovadas pela IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar Aprovadas pela IA": {
+      "main": [
+        [
+          {
+            "node": "Status: Concluído (100%)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem Vagas Aprovadas?": {
+      "main": [
+        [
+          {
+            "node": "Salvar no Firestore",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status: Coletando (30%)": {
+      "main": [
+        [
+          {
+            "node": "Gravar Status (30%)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status: Avaliando IA (65%)": {
+      "main": [
+        [
+          {
+            "node": "Gravar Status (65%)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status: Concluído (100%)": {
+      "main": [
+        [
+          {
+            "node": "Gravar Status (100%)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar no Firestore": {
+      "main": [
+        [
+          {
+            "node": "Montar E-mail Diário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar E-mail Diário": {
+      "main": [
+        [
+          {
+            "node": "Enviar E-mail Diário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ao Ocorrer Erro no Fluxo": {
+      "main": [
+        [
+          {
+            "node": "Status: Erro no Fluxo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status: Erro no Fluxo": {
+      "main": [
+        [
+          {
+            "node": "Gravar Status (Erro)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gravar Status (65%)": {
+      "main": [
+        [
+          {
+            "node": "Retomar Vagas Novas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retomar Vagas Novas": {
+      "main": [
+        [
+          {
+            "node": "Avaliar com Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar E-mail Diário": {
+      "main": [
+        []
+      ]
+    },
+    "Gravar Status (30%)": {
+      "main": [
+        [
+          {
+            "node": "Coletar Google (Busca IA)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Coletar 99Freelas",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Coletar LinkedIn (Remoto/Contrato)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Coletar Gupy (Remoto)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Coletar Gupy (Dados/SQL)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Coletar GitHub Vagas BR",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Coletar Programathor (Remoto)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Coletar Google (Busca IA)": {
+      "main": [
+        [
+          {
+            "node": "Unificar Fontes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Coletar Gupy (Dados/SQL)": {
+      "main": [
+        [
+          {
+            "node": "Unificar Fontes",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Coletar GitHub Vagas BR": {
+      "main": [
+        [
+          {
+            "node": "Unificar Fontes",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Coletar Programathor (Remoto)": {
+      "main": [
+        [
+          {
+            "node": "Unificar Fontes",
+            "type": "main",
+            "index": 6
+          }
+        ]
+      ]
+    },
+    "Gravar Status (100%)": {
+      "main": [
+        [
+          {
+            "node": "Tem Vagas Aprovadas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [],
+  "settings": {
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "errorWorkflow": "0D2hLh0tolDY6rjN",
+    "binaryMode": "separate"
+  },
+  "staticData": {
+    "node:Gatilho Diário (08h)": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    },
+    "node:Gatilho Diário (08h)1": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [],
+  "shared": [
+    {
+      "role": "workflow:owner",
+      "workflowId": "0D2hLh0tolDY6rjN",
+      "projectId": "2RwNMYm79M8HOu0Y",
+      "project": {
+        "id": "2RwNMYm79M8HOu0Y",
+        "name": "Mariana Michelon <marianamichellon33@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "31f756ef-e372-4faf-87e2-cbfa2f91c2fb",
+        "createdAt": "2026-12-05T11:28:32.979Z",
+        "updatedAt": "2026-12-05T11:29:15.418Z"
+      },
+      "createdAt": "2026-12-05T11:39:38.098Z",
+      "updatedAt": "2026-12-05T11:39:38.098Z"
+    }
+  ],
+  "activeVersion": {
+    "versionId": "c70201b9-deff-4039-af0a-4a7df9b6c4c4",
+    "workflowId": "0D2hLh0tolDY6rjN",
+    "nodes": [
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "triggerAtHour": 8
+              }
+            ]
+          }
+        },
+        "id": "2e9dfc34-170d-4a75-b438-62a2abcd08f0",
+        "name": "Gatilho Diário (08h)",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          3280,
+          4336
+        ]
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "buscar-vagas-2",
+          "options": {
+            "allowedOrigins": "*"
+          }
+        },
+        "id": "810cf528-7818-4373-98f6-345967aa734f",
+        "name": "Webhook Portal (Busca Manual)",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          3280,
+          4560
+        ],
+        "webhookId": "34c4d475-d63f-4442-99db-e712f72268da"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "cfg-project-id",
+                "name": "firebaseProjectId",
+                "value": "agente-de-vagas-57ac9",
+                "type": "string"
+              },
+              {
+                "id": "cfg-email",
+                "name": "emailDestino",
+                "value": "mariana_michelon94@hotmail.com",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "id": "5b59061a-c4a4-48f4-92eb-61a14dd721bd",
+        "name": "Configurações",
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          3536,
+          4432
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "projectId": "={{ $json.firebaseProjectId }}",
+          "collection": "config",
+          "documentId": "perfil"
+        },
+        "id": "e1dad5ac-9f4e-4201-9453-55caa51801ba",
+        "name": "Ler Perfil (Firestore)",
+        "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+        "typeVersion": 1.1,
+        "position": [
+          3776,
+          4432
+        ],
+        "alwaysOutputData": true,
+        "credentials": {
+          "googleApi": {
+            "id": "ngNOoBG4iMU1B1aq",
+            "name": "Google Service Account account"
+          }
+        },
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "jsCode": "const raw = $input.first()?.json || {};\nconst perfil = {\n  nome: raw.nome || 'Mariana Michelon',\n  email: raw.email || $('Configurações').first().json.emailDestino,\n  modalidade: raw.modalidade || '100% Remoto — Freelancer, PJ ou Demandas Sob Demanda',\n  disponibilidade: raw.disponibilidade || 'Dias úteis após as 18h00 (BRT) e finais de semana período integral/flexível',\n  nota_minima: Number(raw.nota_minima) || 60,\n  cargos: raw.cargos || 'Dashboards HTML e SQL, Portais de Dados, Automação n8n e IA Generativa, Consultoria de Negócios e Tecnologia, Web/Mobile Flutter/Java',\n  palavras_chave: raw.palavras_chave || 'Freelancer, Remoto, Dashboard, HTML, SQL, BI, Automação, n8n, IA Generativa, Flutter, Java',\n  palavras_excluir: raw.palavras_excluir || 'Presencial, Híbrido, Estágio, horário comercial fixo 08h às 18h',\n  formacoes: raw.formacoes || 'Bacharelado em Ciência de Dados (UNIVESP), Técnico em Desenvolvimento de Sistemas (ETEC), Especialização em IA Generativa (SENAI)',\n  experiencias: raw.experiencias || 'Consultora de Negócios e Desenvolvedora de Soluções (dashboards em HTML ligados ao banco via SQL, portais de dados, automações e consultoria)',\n  stack: raw.stack || 'HTML, CSS, JS, SQL, Dashboards/BI, n8n, IA Generativa, Google AI Studio, Java, Flutter, Docker, GCP, UI/UX'\n};\n\nreturn [{ json: { perfil } }];"
+        },
+        "id": "d42935b7-ed64-45b6-b0b9-625244d1d8c7",
+        "name": "Preparar Perfil",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          4016,
+          4432
+        ]
+      },
+      {
+        "parameters": {
+          "url": "https://www.99freelas.com.br/projects?categoria=web-mobile-e-software&order=mais-recentes",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "User-Agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "text"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "id": "bfd7cb16-5641-4f53-9e36-99a7194bf31b",
+        "name": "Coletar 99Freelas",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          4288,
+          4240
+        ],
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "url": "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=n8n%20OR%20automacao%20OR%20dashboard%20OR%20SQL%20OR%20BI%20OR%20IA&location=Brasil&f_WT=2&f_TPR=r604800",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "User-Agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "text"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "id": "ead7d7e5-a0b0-447f-a8e0-25ccc876743f",
+        "name": "Coletar LinkedIn (Remoto/Contrato)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          4288,
+          4432
+        ],
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "url": "https://portal.api.gupy.io/api/v1/jobs?jobName=automacao&isRemoteWork=true&limit=20",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "User-Agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "id": "480262c0-d206-4ba5-9269-4bda92bcea01",
+        "name": "Coletar Gupy (Remoto)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          4288,
+          4640
+        ],
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "numberInputs": 7
+        },
+        "id": "9fde6f82-d15c-4c79-9f9c-d955eba93123",
+        "name": "Unificar Fontes",
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3,
+        "position": [
+          4544,
+          4432
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const items = $input.all();\nconst vagas = [];\nconst seen = new Set();\n\nfunction makeId(fonte, key) {\n  const str = `${fonte}:${key}`;\n  let h1 = 0xdeadbeef;\n  let h2 = 0x41c6ce57;\n  for (let i = 0; i < str.length; i++) {\n    const ch = str.charCodeAt(i);\n    h1 = Math.imul(h1 ^ ch, 2654435761);\n    h2 = Math.imul(h2 ^ ch, 1597334677);\n  }\n  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);\n  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);\n  const hex = (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');\n  return `${fonte.toLowerCase().replace(/[^a-z0-9]/g, '')}_${hex}`;\n}\n\nfunction stripHtml(str) {\n  return String(str || '')\n    .replace(/<[^>]*>/g, ' ')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&amp;/g, '&')\n    .replace(/&quot;/g, '\"')\n    .replace(/&#39;/g, \"'\")\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfor (const item of items) {\n  const d = item.json || {};\n\n  // 1) Google Search via Gemini Grounding\n  if (Array.isArray(d.candidates)) {\n    const rawText = d.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';\n    const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();\n    const jsonMatch = cleaned.match(/\\{[\\s\\S]*\\}/);\n    if (jsonMatch) {\n      try {\n        const parsed = JSON.parse(jsonMatch[0]);\n        const list = Array.isArray(parsed.google_jobs) ? parsed.google_jobs : [];\n        for (const j of list) {\n          if (!j || !j.titulo || !j.link) continue;\n          const id = makeId('google', j.link || j.titulo);\n          if (seen.has(id)) continue;\n          seen.add(id);\n          vagas.push({\n            id_unico: id,\n            titulo: stripHtml(j.titulo),\n            empresa: stripHtml(j.empresa || 'Via Google'),\n            local: stripHtml(j.local || 'Brasil (Remoto)'),\n            modalidade: stripHtml(j.modalidade || 'Remoto / Freelancer ou PJ'),\n            fonte: 'Google',\n            link: String(j.link).trim(),\n            descricao: stripHtml(j.descricao || j.titulo).slice(0, 1800)\n          });\n        }\n      } catch (e) {}\n    }\n    continue;\n  }\n\n  // 2) GitHub Issues (backend-br/vagas)\n  if (d.html_url && d.title && String(d.html_url).includes('github.com/')) {\n    const labels = Array.isArray(d.labels) ? d.labels.map((l) => l.name).join(', ') : '';\n    const id = makeId('github', d.id || d.html_url);\n    if (!seen.has(id)) {\n      seen.add(id);\n      vagas.push({\n        id_unico: id,\n        titulo: stripHtml(d.title),\n        empresa: 'Vaga via GitHub BR',\n        local: labels || 'Brasil (Remoto)',\n        modalidade: labels.toLowerCase().includes('pj') ? 'PJ / Remoto' : 'Remoto',\n        fonte: 'GitHub Vagas BR',\n        link: d.html_url,\n        descricao: stripHtml(d.body || d.title).slice(0, 1800)\n      });\n    }\n    continue;\n  }\n\n  // 3) Gupy JSON\n  if (Array.isArray(d.data)) {\n    for (const j of d.data) {\n      const link = j.jobUrl || '';\n      const id = makeId('gupy', j.id || link || j.name);\n      if (seen.has(id)) continue;\n      seen.add(id);\n      vagas.push({\n        id_unico: id,\n        titulo: stripHtml(j.name),\n        empresa: stripHtml(j.careerPageName || 'Empresa via Gupy'),\n        local: [j.city, j.state].filter(Boolean).join(', ') || 'Brasil (Remoto)',\n        modalidade: j.isRemoteWork ? 'Remoto' : 'Não informado',\n        fonte: 'Gupy',\n        link,\n        descricao: stripHtml(j.description).slice(0, 1800)\n      });\n    }\n    continue;\n  }\n\n  // 4) HTML (99Freelas, LinkedIn ou Programathor)\n  const html = typeof d.data === 'string' ? d.data : typeof d.body === 'string' ? d.body : '';\n  if (!html) continue;\n\n  // 99Freelas\n  if (html.includes('99freelas') || html.includes('/project/')) {\n    const regex = /<a[^>]+href=[\"'](\\/project\\/[^\"']+)[\"'][^>]*>([\\s\\S]*?)<\\/a>/gi;\n    let m;\n    while ((m = regex.exec(html)) !== null) {\n      const relUrl = m[1];\n      const titulo = stripHtml(m[2]);\n      if (!titulo || titulo.length < 6) continue;\n      const link = `https://www.99freelas.com.br${relUrl.split('?')[0]}`;\n      const id = makeId('99freelas', link);\n      if (seen.has(id)) continue;\n      seen.add(id);\n      vagas.push({\n        id_unico: id,\n        titulo,\n        empresa: 'Projeto Freelancer (99Freelas)',\n        local: 'Brasil (100% Remoto)',\n        modalidade: 'Freelancer / Projeto',\n        fonte: '99Freelas',\n        link,\n        descricao: `Projeto publicado no 99Freelas: ${titulo}`\n      });\n    }\n  }\n\n  // Programathor\n  if (html.includes('programathor') || html.includes('/jobs/')) {\n    const regex = /<a[^>]+href=[\"'](\\/jobs\\/\\d+[^\"']*)[\"'][^>]*>([\\s\\S]*?)<\\/a>/gi;\n    let m;\n    while ((m = regex.exec(html)) !== null) {\n      const relUrl = m[1];\n      const text = stripHtml(m[2]);\n      if (!text || text.length < 8) continue;\n      const link = `https://programathor.com.br${relUrl.split('?')[0]}`;\n      const id = makeId('programathor', link);\n      if (seen.has(id)) continue;\n      seen.add(id);\n      vagas.push({\n        id_unico: id,\n        titulo: text.slice(0, 120),\n        empresa: 'Empresa via Programathor',\n        local: 'Brasil (Remoto)',\n        modalidade: 'Remoto',\n        fonte: 'Programathor',\n        link,\n        descricao: `Vaga remota no Programathor: ${text}`\n      });\n    }\n  }\n\n  // LinkedIn Guest API\n  if (html.includes('base-card') || html.includes('linkedin.com/jobs/view/')) {\n    const cards = html.split('<li');\n    for (const card of cards) {\n      const linkMatch = card.match(/href=[\"'](https:\\/\\/[^\"']*linkedin\\.com\\/jobs\\/view\\/[^\"'?]+)/i);\n      const titleMatch = card.match(/base-search-card__title[^>]*>([\\s\\S]*?)<\\/h3>/i);\n      const compMatch = card.match(/base-search-card__subtitle[^>]*>[\\s\\S]*?<a[^>]*>([\\s\\S]*?)<\\/a>/i) ||\n                        card.match(/base-search-card__subtitle[^>]*>([\\s\\S]*?)<\\/h4>/i);\n      const locMatch = card.match(/job-search-card__location[^>]*>([\\s\\S]*?)<\\/span>/i);\n      if (!linkMatch || !titleMatch) continue;\n      const link = linkMatch[1];\n      const titulo = stripHtml(titleMatch[1]);\n      const id = makeId('linkedin', link);\n      if (seen.has(id)) continue;\n      seen.add(id);\n      vagas.push({\n        id_unico: id,\n        titulo,\n        empresa: stripHtml(compMatch ? compMatch[1] : 'Empresa via LinkedIn'),\n        local: stripHtml(locMatch ? locMatch[1] : 'Brasil (Remoto)'),\n        modalidade: 'Remoto',\n        fonte: 'LinkedIn',\n        link,\n        descricao: `Vaga remota LinkedIn: ${titulo}`\n      });\n    }\n  }\n}\n\nreturn vagas.length ? vagas.map((v) => ({ json: v })) : [{ json: { _sem_coletadas: true } }];"
+        },
+        "id": "1c902268-9bc1-453f-a2b3-493ded8ac06d",
+        "name": "Normalizar Vagas",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          4784,
+          4432
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "operation": "getAll",
+          "projectId": "={{ $('Configurações').first().json.firebaseProjectId }}",
+          "collection": "vagas",
+          "returnAll": true
+        },
+        "id": "c46e1d61-5fed-40ac-be0d-fcf82e27551b",
+        "name": "Buscar Vagas Já Salvas (Firestore)",
+        "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+        "typeVersion": 1.1,
+        "position": [
+          5024,
+          4432
+        ],
+        "executeOnce": true,
+        "alwaysOutputData": true,
+        "credentials": {
+          "googleApi": {
+            "id": "ngNOoBG4iMU1B1aq",
+            "name": "Google Service Account account"
+          }
+        },
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "jsCode": "const existentes = new Set();\nfor (const item of $input.all()) {\n  const j = item.json || {};\n  if (j.id_unico) existentes.add(String(j.id_unico));\n  if (j._id) existentes.add(String(j._id));\n  if (j.name) {\n    const parts = String(j.name).split('/');\n    existentes.add(parts[parts.length - 1]);\n  }\n}\n\nconst rawColetadas = $('Normalizar Vagas').all().map((i) => i.json);\nconst coletadas = rawColetadas.filter((v) => v && !v._sem_coletadas && v.id_unico);\nconst perfil = $('Preparar Perfil').first().json.perfil;\n\nif (coletadas.length === 0) {\n  return [{ json: { _sem_novas: true, _erro_coleta: true, coletadas: 0 } }];\n}\n\nconst novas = coletadas\n  .filter((v) => !existentes.has(v.id_unico))\n  .slice(0, 20);\n\nif (novas.length === 0) {\n  return [{ json: { _sem_novas: true, _erro_coleta: false, coletadas: coletadas.length } }];\n}\n\nreturn novas.map((vaga) => ({ json: { vaga, perfil } }));"
+        },
+        "id": "28640d62-0dd2-4bc7-9e80-68811afcae1b",
+        "name": "Filtrar Apenas Vagas Novas",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          5280,
+          4432
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: `Você é um recrutador e consultor de carreira analisando uma lista de vagas/projetos para ${$json.perfil.nome}.\n\nPERFIL DA CANDIDATA:\n- Modalidade desejada: ${$json.perfil.modalidade}\n- Disponibilidade de horário: ${$json.perfil.disponibilidade}\n- Cargos/áreas de interesse: ${$json.perfil.cargos}\n- Palavras-chave: ${$json.perfil.palavras_chave}\n- Restrições (IGNORAR): ${$json.perfil.palavras_excluir}\n- Formações: ${$json.perfil.formacoes}\n- Experiências: ${$json.perfil.experiencias}\n- Stack técnica: ${$json.perfil.stack}\n\nVAGAS COLETADAS (JSON):\n${JSON.stringify($json.vagas.map(v => ({ id_unico: v.id_unico, titulo: v.titulo, empresa: v.empresa, fonte: v.fonte, modalidade: v.modalidade, local: v.local, descricao: (v.descricao || '').slice(0, 450) })))}\n\nREGRAS:\n1. Avalie TODAS as vagas da lista retornando o mesmo id_unico de cada uma.\n2. Dê nota alta (70-100) se envolver dashboards HTML/SQL, portais de dados, BI, SQL, automação n8n, IA Generativa, consultoria de dados/negócios ou dev Web/Mobile (HTML/JS/Java/Flutter) em formato remoto/freelancer/PJ.\n3. Formato de trabalho (remoto/híbrido/presencial) e horário (noturno/comercial) são PREFERÊNCIAS, NÃO obrigatórios: avalie o score_match principalmente pela aderência técnica e de negócios ao perfil da candidata. Se a vaga for presencial, híbrida ou exigir horário comercial, NÃO zere a nota — apenas marque compativel_horario = false e destaque claramente em pontos_atencao (ex.: \"Formato presencial/híbrido ou horário comercial — fora da preferência remota/após 18h\").ncial/híbrido ou horário comercial fixo obrigatório (08h-18h). Se for remota, freelancer, PJ ou não citar horário fixo, marque compativel_horario = true e avise em pontos_atencao para confirmar flexibilidade após as 18h.\n4. Responda em português do Brasil seguindo exatamente o schema JSON.` }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: { avaliacoes: { type: 'ARRAY', items: { type: 'OBJECT', properties: { id_unico: { type: 'STRING' }, score_match: { type: 'INTEGER' }, compativel_horario: { type: 'BOOLEAN' }, motivo_match: { type: 'STRING' }, pontos_atencao: { type: 'STRING' } }, required: ['id_unico', 'score_match', 'compativel_horario', 'motivo_match', 'pontos_atencao'] } } }, required: ['avaliacoes'] } } }) }}",
+          "options": {
+            "timeout": 45000
+          }
+        },
+        "id": "a31ce7c5-7efb-4810-9d2f-5b44a5692a12",
+        "name": "Avaliar com Gemini",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          4800,
+          2944
+        ],
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "RuEQ2jD37pax8KJ3",
+            "name": "Header Auth account"
+          }
+        },
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "jsCode": "const resp = $input.first()?.json || {};\nconst pack = $('Retomar Vagas Novas').first()?.json || {};\nconst vagasList = Array.isArray(pack.vagas) ? pack.vagas : [];\nconst perfil = pack.perfil || {};\nconst notaMinima = Number(perfil.nota_minima) || 60;\n\nif (resp.error || (!resp.candidates && resp.statusCode >= 400)) {\n  const errObj = resp.error;\n  const errMsg = typeof errObj === 'string' ? errObj : (errObj?.message || JSON.stringify(errObj || resp).slice(0, 200));\n  return [{ json: { _sem_vagas: true, _gemini_erro: errMsg } }];\n}\n\nlet avaliacoes = [];\ntry {\n  const text = resp.candidates?.[0]?.content?.parts?.[0]?.text || \"\";\n  const parsed = JSON.parse(text);\n  avaliacoes = Array.isArray(parsed.avaliacoes) ? parsed.avaliacoes : [];\n} catch (e) {\n  return [{ json: { _sem_vagas: true, _gemini_erro: \"Resposta inválida do Gemini: \" + e.message } }];\n}\n\nconst byId = new Map(vagasList.map((v) => [v.id_unico, v]));\nconst hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());\nconst aprovadas = [];\n\nfor (const a of avaliacoes) {\n  const origem = byId.get(a.id_unico);\n  if (!origem) continue;\n  const score = Number(a.score_match) || 0;\n  const compativel = a.compativel_horario !== false;\n  if (score >= notaMinima) {\n    let alerta = a.pontos_atencao || '';\n    if (!compativel && !alerta.toLowerCase().includes('presencial') && !alerta.toLowerCase().includes('híbrido') && !alerta.toLowerCase().includes('comercial')) {\n      alerta = (alerta ? alerta + ' | ' : '') + 'Formato/horário fora da preferência remota/noturna — avaliar se vale negociar.';\n    }\n    aprovadas.push({\n      json: {\n        id_unico: origem.id_unico,\n        titulo: origem.titulo,\n        empresa: origem.empresa,\n        local: origem.local,\n        modalidade: origem.modalidade,\n        fonte: origem.fonte,\n        link: origem.link,\n        score_match: score,\n        motivo_match: a.motivo_match || '',\n        pontos_atencao: alerta,\n        data_coleta: hoje,\n        criado_em: new Date().toISOString(),\n        status: 'novo'\n      }\n    });\n  }\n}\n\nreturn aprovadas.length ? aprovadas : [{ json: { _sem_vagas: true, _avaliadas: avaliacoes.length } }];"
+        },
+        "id": "cdfa13ca-23ce-4858-8b96-2ca59f875bbd",
+        "name": "Filtrar Aprovadas pela IA",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          5024,
+          2944
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "operation": "upsert",
+          "projectId": "={{ $('Configurações').first().json.firebaseProjectId }}",
+          "collection": "vagas",
+          "updateKey": "id_unico",
+          "columns": "id_unico,titulo,empresa,local,modalidade,fonte,link,score_match,motivo_match,pontos_atencao,data_coleta,criado_em,status"
+        },
+        "id": "633d8218-6527-493e-a6bc-cfe042d4a7e9",
+        "name": "Salvar no Firestore",
+        "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+        "typeVersion": 1.1,
+        "position": [
+          5456,
+          2864
+        ],
+        "credentials": {
+          "googleApi": {
+            "id": "ngNOoBG4iMU1B1aq",
+            "name": "Google Service Account account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "jsCode": "const vagas = $('Filtrar Aprovadas pela IA').all().map((i) => i.json);\nif (!vagas.length) return [];\n\nvagas.sort((a, b) => (b.score_match || 0) - (a.score_match || 0));\n\nconst emailDestino =\n  $('Preparar Perfil').first()?.json?.perfil?.email ||\n  $('Configurações').first()?.json?.emailDestino ||\n  'mariana_michelon94@hotmail.com';\n\nconst dataHoje = vagas[0].data_coleta;\n\nconst cards = vagas\n  .map(\n    (v) => `\n    <div style=\"border:1px solid #e2e8f0;border-left:4px solid #6366f1;border-radius:8px;padding:14px;margin-bottom:12px;background:#ffffff;\">\n      <div style=\"font-size:16px;font-weight:700;color:#0f172a;\">${v.titulo}</div>\n      <div style=\"font-size:13px;color:#475569;margin:4px 0 8px;\">\n        <strong>${v.empresa}</strong> • ${v.fonte} • ${v.modalidade} •\n        <span style=\"background:#dcfce7;color:#166534;padding:2px 8px;border-radius:99px;font-weight:700;\">Match ${v.score_match}%</span>\n      </div>\n      <p style=\"font-size:13px;color:#1e293b;margin:0 0 6px;\"><strong>Por que combina:</strong> ${v.motivo_match}</p>\n      ${v.pontos_atencao ? `<p style=\"font-size:12px;color:#b45309;margin:0 0 10px;\"><strong>Atenção:</strong> ${v.pontos_atencao}</p>` : ''}\n      <a href=\"${v.link}\" style=\"display:inline-block;background:#6366f1;color:#ffffff;text-decoration:none;padding:7px 12px;border-radius:6px;font-size:13px;font-weight:600;\">Abrir vaga ↗</a>\n    </div>`\n  )\n  .join('');\n\nconst html = `\n  <div style=\"font-family:Segoe UI,Arial,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#f8fafc;\">\n    <h2 style=\"color:#0f172a;margin-bottom:4px;\">Radar de Vagas — ${dataHoje}</h2>\n    <p style=\"color:#475569;font-size:14px;margin-top:0;\">Encontrei <strong>${vagas.length}</strong> ${vagas.length === 1 ? 'nova oportunidade compatível' : 'novas oportunidades compatíveis'} com o seu perfil hoje:</p>\n    ${cards}\n    <p style=\"font-size:12px;color:#64748b;margin-top:18px;\">Abra o seu Portal de Vagas para marcar cada uma como <strong>Interesse</strong>, <strong>Visto</strong> ou <strong>Descartado</strong>.</p>\n  </div>\n`;\n\nreturn [\n  {\n    json: {\n      emailDestino,\n      assunto: `🚀 ${vagas.length} novas vagas para você (${dataHoje})`,\n      html\n    }\n  }\n];"
+        },
+        "id": "d705e4e9-e6c5-4c7e-9e98-f80cae5761c9",
+        "name": "Montar E-mail Diário",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          5680,
+          2864
+        ]
+      },
+      {
+        "parameters": {
+          "fromEmail": "={{ $json.emailDestino }}",
+          "toEmail": "={{ $json.emailDestino }}",
+          "subject": "={{ $json.assunto }}",
+          "html": "={{ $json.html }}",
+          "options": {}
+        },
+        "id": "7342c1af-2a12-4408-b8bc-829476cc47f2",
+        "name": "Enviar E-mail Diário",
+        "type": "n8n-nodes-base.emailSend",
+        "typeVersion": 2.1,
+        "position": [
+          5920,
+          2864
+        ],
+        "webhookId": "1d0cb2e9-eb7d-43cd-9134-b6305c64fb8a",
+        "credentials": {
+          "smtp": {
+            "id": "e0Lo5RAziOR1gyoC",
+            "name": "SMTP account"
+          }
+        },
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "jsCode": "return $('Filtrar Aprovadas pela IA').all().filter((i) => i.json && !i.json._sem_vagas && i.json.id_unico);"
+        },
+        "id": "e7175b46-2563-4aa4-a186-f7327306c2b0",
+        "name": "Tem Vagas Aprovadas?",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          5248,
+          2944
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "return [{\n  json: {\n    id_doc: 'status_busca',\n    estado: 'rodando',\n    etapa: 'Buscando vagas no Google, 99Freelas, LinkedIn, Gupy, GitHub e Programathor...',\n    progresso: 30,\n    coletadas: 0,\n    novas: 0,\n    aprovadas: 0,\n    atualizado_em: new Date().toISOString()\n  }\n}];"
+        },
+        "id": "4ef095e1-d858-457a-96f7-4f1a4301e21b",
+        "name": "Status: Coletando (30%)",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          4288,
+          4832
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "operation": "upsert",
+          "projectId": "={{ $('Configurações').first().json.firebaseProjectId }}",
+          "collection": "config",
+          "updateKey": "id_doc",
+          "columns": "id_doc,estado,etapa,progresso,coletadas,novas,aprovadas,atualizado_em"
+        },
+        "id": "4580e1af-2d34-44ff-8188-157cfb472ac6",
+        "name": "Gravar Status (30%)",
+        "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+        "typeVersion": 1.1,
+        "position": [
+          4544,
+          4832
+        ],
+        "credentials": {
+          "googleApi": {
+            "id": "ngNOoBG4iMU1B1aq",
+            "name": "Google Service Account account"
+          }
+        },
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "jsCode": "const first = $input.first()?.json || {};\nif (first._erro_coleta) {\n  return [{\n    json: {\n      id_doc: 'status_busca',\n      estado: 'erro',\n      etapa: 'Erro na coleta: nenhuma vaga retornada de 99Freelas, LinkedIn ou Gupy.',\n      progresso: 100,\n      coletadas: 0,\n      novas: 0,\n      aprovadas: 0,\n      atualizado_em: new Date().toISOString()\n    }\n  }];\n}\nif (first._sem_novas) {\n  const total = Number(first.coletadas) || 0;\n  return [{\n    json: {\n      id_doc: 'status_busca',\n      estado: 'concluido',\n      etapa: `Concluído! Todas as ${total} vagas coletadas hoje já estavam salvas no banco.`,\n      progresso: 100,\n      coletadas: total,\n      novas: 0,\n      aprovadas: 0,\n      atualizado_em: new Date().toISOString()\n    }\n  }];\n}\nconst coletadas = $('Normalizar Vagas').all().filter((i) => i.json && !i.json._sem_coletadas).length;\nconst novas = $input.all().length;\nreturn [{\n  json: {\n    id_doc: 'status_busca',\n    estado: 'rodando',\n    etapa: `Analisando ${novas} vagas novas com Gemini...`,\n    progresso: 65,\n    coletadas,\n    novas,\n    aprovadas: 0,\n    atualizado_em: new Date().toISOString()\n  }\n}];"
+        },
+        "id": "51788067-a9e6-4e8c-b7f7-e934a2e90f1f",
+        "name": "Status: Avaliando IA (65%)",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          3920,
+          2944
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "operation": "upsert",
+          "projectId": "={{ $('Configurações').first().json.firebaseProjectId }}",
+          "collection": "config",
+          "updateKey": "id_doc",
+          "columns": "id_doc,estado,etapa,progresso,coletadas,novas,aprovadas,atualizado_em"
+        },
+        "id": "a2bcaae2-bf1a-4b4a-b24e-c1c17b860090",
+        "name": "Gravar Status (65%)",
+        "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+        "typeVersion": 1.1,
+        "position": [
+          4144,
+          2944
+        ],
+        "credentials": {
+          "googleApi": {
+            "id": "ngNOoBG4iMU1B1aq",
+            "name": "Google Service Account account"
+          }
+        },
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "jsCode": "const coletadas = $('Normalizar Vagas').all().filter((i) => i.json && !i.json._sem_coletadas).length;\nconst novas = $('Filtrar Apenas Vagas Novas').all().filter((i) => i.json && !i.json._sem_novas).length;\nconst res = $('Filtrar Aprovadas pela IA').all().map((i) => i.json);\nconst first = res[0] || {};\n\nif (first._gemini_erro) {\n  return [{\n    json: {\n      id_doc: 'status_busca',\n      estado: 'erro',\n      etapa: `Erro no Gemini: ${first._gemini_erro}`,\n      progresso: 100,\n      coletadas,\n      novas,\n      aprovadas: 0,\n      atualizado_em: new Date().toISOString()\n    }\n  }];\n}\n\nconst aprovadas = res.filter((j) => j && !j._sem_vagas && j.id_unico).length;\nconst etapa = aprovadas > 0 ? `Concluído! ${aprovadas} ${aprovadas === 1 ? 'nova vaga encontrada' : 'novas vagas encontradas'} hoje.` : `Concluído! ${novas} vagas avaliadas, nenhuma atingiu a nota mínima.`;\nreturn [{\n  json: {\n    id_doc: 'status_busca',\n    estado: 'concluido',\n    etapa,\n    progresso: 100,\n    coletadas,\n    novas,\n    aprovadas,\n    atualizado_em: new Date().toISOString()\n  }\n}];"
+        },
+        "id": "76a46bc5-2329-4af4-8b2a-2fd0923ce744",
+        "name": "Status: Concluído (100%)",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          6144,
+          2944
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "operation": "upsert",
+          "projectId": "={{ $('Configurações').first().json.firebaseProjectId }}",
+          "collection": "config",
+          "updateKey": "id_doc",
+          "columns": "id_doc,estado,etapa,progresso,coletadas,novas,aprovadas,atualizado_em"
+        },
+        "id": "0aface8e-e3d0-4a79-91f5-62dbe4292431",
+        "name": "Gravar Status (100%)",
+        "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+        "typeVersion": 1.1,
+        "position": [
+          6336,
+          2944
+        ],
+        "credentials": {
+          "googleApi": {
+            "id": "ngNOoBG4iMU1B1aq",
+            "name": "Google Service Account account"
+          }
+        },
+        "continueOnFail": true
+      },
+      {
+        "parameters": {},
+        "id": "533fd2fd-3339-41b3-87e6-70841ae7e0fb",
+        "name": "Ao Ocorrer Erro no Fluxo",
+        "type": "n8n-nodes-base.errorTrigger",
+        "typeVersion": 1,
+        "position": [
+          3280,
+          4960
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const data = $input.first()?.json || {};\nconst exec = data.execution || {};\nconst noFalhou = exec.lastNodeExecuted || 'desconhecido';\nconst msg = exec.error?.message || data.message || 'Erro inesperado durante a execução.';\nreturn [{\n  json: {\n    id_doc: 'status_busca',\n    estado: 'erro',\n    etapa: `Erro no nó \"${noFalhou}\": ${String(msg).slice(0, 220)}`,\n    progresso: 100,\n    coletadas: 0,\n    novas: 0,\n    aprovadas: 0,\n    atualizado_em: new Date().toISOString()\n  }\n}];"
+        },
+        "id": "24562c51-51d0-4751-9430-34b9acb7ea82",
+        "name": "Status: Erro no Fluxo",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          3536,
+          4960
+        ]
+      },
+      {
+        "parameters": {
+          "authentication": "serviceAccount",
+          "operation": "upsert",
+          "projectId": "agente-de-vagas-57ac9",
+          "collection": "config",
+          "updateKey": "id_doc",
+          "columns": "id_doc,estado,etapa,progresso,coletadas,novas,aprovadas,atualizado_em"
+        },
+        "id": "e05e3c78-be00-4ba6-83f3-2261b6865966",
+        "name": "Gravar Status (Erro)",
+        "type": "n8n-nodes-base.googleFirebaseCloudFirestore",
+        "typeVersion": 1.1,
+        "position": [
+          3808,
+          4960
+        ],
+        "credentials": {
+          "googleApi": {
+            "id": "ngNOoBG4iMU1B1aq",
+            "name": "Google Service Account account"
+          }
+        },
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "jsCode": "const all = $('Filtrar Apenas Vagas Novas').all().map((i) => i.json);\nconst first = all[0] || {};\nif (first._sem_novas) return [];\nconst perfil = first.perfil;\nconst vagas = all.map((x) => x.vaga).filter(Boolean).slice(0, 20);\nif (!vagas.length) return [];\nreturn [{ json: { perfil, vagas } }];"
+        },
+        "id": "ff6e33e4-4a05-44ec-abdd-9e7badc04c9b",
+        "name": "Retomar Vagas Novas",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          4368,
+          2944
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: 'Pesquise no Google vagas e projetos abertos RECENTES no Brasil (em português) para atuação 100% REMOTA, freelancer, PJ ou sob demanda nas áreas de: ' + $('Preparar Perfil').first().json.perfil.cargos + '. Palavras-chave: ' + $('Preparar Perfil').first().json.perfil.palavras_chave + '. Busque em sites como Workana, 99Freelas, GetNinjas, LinkedIn, Gupy, Trampos, Programathor, GeekHunter e portais de vagas brasileiros. Retorne APENAS um JSON válido (sem texto antes ou depois) no formato: {\"google_jobs\":[{\"titulo\":\"...\",\"empresa\":\"...\",\"local\":\"Brasil (Remoto)\",\"modalidade\":\"Remoto / Freelancer ou PJ\",\"link\":\"https://...\",\"descricao\":\"Resumo curto da oportunidade\"}]}. Traga entre 8 e 12 oportunidades reais com links válidos.' }] }], tools: [{ google_search: {} }] }) }}",
+          "options": {
+            "timeout": 30000
+          }
+        },
+        "id": "bc12fd07-bc81-485a-8274-e9dc582a30c8",
+        "name": "Coletar Google (Busca IA)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          2768,
+          2560
+        ],
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "RuEQ2jD37pax8KJ3",
+            "name": "Header Auth account"
+          }
+        },
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "url": "https://portal.api.gupy.io/api/v1/jobs?jobName=dados&isRemoteWork=true&limit=20",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "User-Agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "id": "996887f9-74fb-4165-be47-10bc0efbb054",
+        "name": "Coletar Gupy (Dados/SQL)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          2768,
+          3328
+        ],
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "url": "https://api.github.com/repos/backend-br/vagas/issues?state=open&per_page=15",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "User-Agent",
+                "value": "AgenteDeVagas-n8n"
+              },
+              {
+                "name": "Accept",
+                "value": "application/vnd.github+json"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "id": "d4d573e6-8263-4890-90e8-70d8ea4d6501",
+        "name": "Coletar GitHub Vagas BR",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          2768,
+          3504
+        ],
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "url": "https://programathor.com.br/jobs-city/remoto",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "User-Agent",
+                "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "text"
+              }
+            },
+            "timeout": 15000
+          }
+        },
+        "id": "067f70ee-3063-4442-bf75-a2643bfc4b1d",
+        "name": "Coletar Programathor (Remoto)",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          2768,
+          3680
+        ],
+        "continueOnFail": true
+      }
+    ],
+    "connections": {
+      "Gatilho Diário (08h)": {
+        "main": [
+          [
+            {
+              "node": "Configurações",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook Portal (Busca Manual)": {
+        "main": [
+          [
+            {
+              "node": "Configurações",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Configurações": {
+        "main": [
+          [
+            {
+              "node": "Ler Perfil (Firestore)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Ler Perfil (Firestore)": {
+        "main": [
+          [
+            {
+              "node": "Preparar Perfil",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Preparar Perfil": {
+        "main": [
+          [
+            {
+              "node": "Status: Coletando (30%)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Coletar 99Freelas": {
+        "main": [
+          [
+            {
+              "node": "Unificar Fontes",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Coletar LinkedIn (Remoto/Contrato)": {
+        "main": [
+          [
+            {
+              "node": "Unificar Fontes",
+              "type": "main",
+              "index": 2
+            }
+          ]
+        ]
+      },
+      "Coletar Gupy (Remoto)": {
+        "main": [
+          [
+            {
+              "node": "Unificar Fontes",
+              "type": "main",
+              "index": 3
+            }
+          ]
+        ]
+      },
+      "Unificar Fontes": {
+        "main": [
+          [
+            {
+              "node": "Normalizar Vagas",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Normalizar Vagas": {
+        "main": [
+          [
+            {
+              "node": "Buscar Vagas Já Salvas (Firestore)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Buscar Vagas Já Salvas (Firestore)": {
+        "main": [
+          [
+            {
+              "node": "Filtrar Apenas Vagas Novas",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Filtrar Apenas Vagas Novas": {
+        "main": [
+          [
+            {
+              "node": "Status: Avaliando IA (65%)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Avaliar com Gemini": {
+        "main": [
+          [
+            {
+              "node": "Filtrar Aprovadas pela IA",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Filtrar Aprovadas pela IA": {
+        "main": [
+          [
+            {
+              "node": "Status: Concluído (100%)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Tem Vagas Aprovadas?": {
+        "main": [
+          [
+            {
+              "node": "Salvar no Firestore",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Status: Coletando (30%)": {
+        "main": [
+          [
+            {
+              "node": "Gravar Status (30%)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Status: Avaliando IA (65%)": {
+        "main": [
+          [
+            {
+              "node": "Gravar Status (65%)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Status: Concluído (100%)": {
+        "main": [
+          [
+            {
+              "node": "Gravar Status (100%)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Salvar no Firestore": {
+        "main": [
+          [
+            {
+              "node": "Montar E-mail Diário",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Montar E-mail Diário": {
+        "main": [
+          [
+            {
+              "node": "Enviar E-mail Diário",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Ao Ocorrer Erro no Fluxo": {
+        "main": [
+          [
+            {
+              "node": "Status: Erro no Fluxo",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Status: Erro no Fluxo": {
+        "main": [
+          [
+            {
+              "node": "Gravar Status (Erro)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Gravar Status (65%)": {
+        "main": [
+          [
+            {
+              "node": "Retomar Vagas Novas",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Retomar Vagas Novas": {
+        "main": [
+          [
+            {
+              "node": "Avaliar com Gemini",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Enviar E-mail Diário": {
+        "main": [
+          []
+        ]
+      },
+      "Gravar Status (30%)": {
+        "main": [
+          [
+            {
+              "node": "Coletar Google (Busca IA)",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Coletar 99Freelas",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Coletar LinkedIn (Remoto/Contrato)",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Coletar Gupy (Remoto)",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Coletar Gupy (Dados/SQL)",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Coletar GitHub Vagas BR",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Coletar Programathor (Remoto)",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Coletar Google (Busca IA)": {
+        "main": [
+          [
+            {
+              "node": "Unificar Fontes",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Coletar Gupy (Dados/SQL)": {
+        "main": [
+          [
+            {
+              "node": "Unificar Fontes",
+              "type": "main",
+              "index": 4
+            }
+          ]
+        ]
+      },
+      "Coletar GitHub Vagas BR": {
+        "main": [
+          [
+            {
+              "node": "Unificar Fontes",
+              "type": "main",
+              "index": 5
+            }
+          ]
+        ]
+      },
+      "Coletar Programathor (Remoto)": {
+        "main": [
+          [
+            {
+              "node": "Unificar Fontes",
+              "type": "main",
+              "index": 6
+            }
+          ]
+        ]
+      },
+      "Gravar Status (100%)": {
+        "main": [
+          [
+            {
+              "node": "Tem Vagas Aprovadas?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "nodeGroups": [],
+    "authors": "Mariana Michelon",
+    "name": "Version c70201b9",
+    "description": "",
+    "autosaved": false,
+    "createdAt": "2026-12-05T14:30:57.922Z",
+    "updatedAt": "2026-12-05T14:30:58.000Z",
+    "workflowPublishHistory": [
+      {
+        "id": 31,
+        "workflowId": "0D2hLh0tolDY6rjN",
+        "versionId": "c70201b9-deff-4039-af0a-4a7df9b6c4c4",
+        "event": "activated",
+        "userId": "31f756ef-e372-4faf-87e2-cbfa2f91c2fb",
+        "createdAt": "2026-12-05T14:30:58.811Z"
+      }
+    ]
+  },
+  "parentFolder": null
+}

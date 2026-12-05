@@ -1,0 +1,15 @@
+# Credenciais locais do Firebase (use portal/firebase-config.example.js como modelo)
+portal/firebase-config.js
+
+# Chaves privadas / Service Accounts / Variáveis de ambiente
+*firebase-adminsdk*.json
+*.pem
+*.key
+.env
+.env.*
+
+# Arquivos temporários e de sistema
+*.data
+.DS_Store
+Thumbs.db
+*.log
